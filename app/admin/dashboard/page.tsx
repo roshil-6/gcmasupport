@@ -13,7 +13,7 @@ import {
   getSubmissionFieldLabel,
   orderedSubmissionDataEntries,
 } from '@/lib/submission-display'
-import { isStoredFileValue } from '@/lib/upload-file-value'
+import { adminFileHref, isStoredFileValue } from '@/lib/upload-file-value'
 
 interface Submission {
   id: string
@@ -304,25 +304,14 @@ export default function AdminDashboard() {
                         </p>
                         {isStoredFileValue(value) ? (
                           <div className="flex flex-col gap-2">
-                            {value.storage === 'vercel-blob' ? (
-                              <a
-                                href={value.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-base font-semibold text-blue-800 underline decoration-blue-800/60 break-all hover:text-blue-950"
-                              >
-                                Open {value.filename}
-                              </a>
-                            ) : (
-                              <a
-                                href={`/api/admin/submission-file?rel=${encodeURIComponent(value.localRelativePath ?? '')}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-base font-semibold text-blue-800 underline decoration-blue-800/60 break-all hover:text-blue-950"
-                              >
-                                Download {value.filename}
-                              </a>
-                            )}
+                            <a
+                              href={adminFileHref(value)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-base font-semibold text-blue-800 underline decoration-blue-800/60 break-all hover:text-blue-950"
+                            >
+                              Open {value.filename}
+                            </a>
                             <p className="text-sm leading-relaxed text-[#1a1a1a] break-words whitespace-pre-wrap font-mono">
                               {formatSubmissionValueForAdmin(value)}
                             </p>

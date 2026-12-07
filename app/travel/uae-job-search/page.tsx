@@ -3,11 +3,38 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { thankYouSearchPath } from '@/lib/thank-you-path'
 import HexagonBackground from '@/components/HexagonBackground'
 import ShowcaseCard from '@/components/ShowcaseCard'
 
 export default function UAEJobSearchPage() {
   const [showForm, setShowForm] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const router = useRouter()
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setIsSubmitting(true)
+    setSubmitError(null)
+    try {
+      const response = await fetch('/api/submissions/uae-job-search', {
+        method: 'POST',
+        body: new FormData(e.currentTarget),
+      })
+      const data = await response.json().catch(() => ({}))
+      if (response.ok && data.success) {
+        router.push(thankYouSearchPath('uae-job-search'))
+      } else {
+        throw new Error(data.error || data.message || 'Submission failed. Please try again.')
+      }
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'An error occurred. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
   return (
     <main className="relative min-h-screen">
@@ -140,12 +167,7 @@ export default function UAEJobSearchPage() {
               <div className="mt-8 pt-8 border-t border-gold-metallic/30">
                 <div className="max-w-2xl mx-auto">
                   <h3 className="text-2xl font-bold text-black mb-6 text-center">Application Form</h3>
-                  <form className="space-y-6" onSubmit={(e) => {
-                    e.preventDefault()
-                    // Handle form submission
-                    alert('Application submitted! We will contact you soon.')
-                    setShowForm(false)
-                  }}>
+                  <form className="space-y-6" onSubmit={handleSubmit}>
                     <div>
                       <label htmlFor="name" className="block text-sm font-semibold text-black mb-2">
                         Full Name *
@@ -205,11 +227,17 @@ export default function UAEJobSearchPage() {
                         className="w-full px-4 py-3 rounded-lg border border-gold-metallic/40 bg-white text-black focus:outline-none focus:ring-2 focus:ring-gold-metallic"
                       />
                     </div>
+                    {submitError && (
+                      <p role="alert" className="text-red-600 text-sm">
+                        {submitError}
+                      </p>
+                    )}
                     <button
                       type="submit"
-                      className="w-full bg-gold-metallic hover:bg-gold-bright text-black font-semibold px-8 py-4 rounded-lg transition-all shadow-lg hover:shadow-xl"
+                      disabled={isSubmitting}
+                      className="w-full bg-gold-metallic hover:bg-gold-bright text-black font-semibold px-8 py-4 rounded-lg transition-all shadow-lg hover:shadow-xl disabled:opacity-60"
                     >
-                      Submit Application
+                      {isSubmitting ? 'Submitting…' : 'Submit Application'}
                     </button>
                   </form>
                 </div>

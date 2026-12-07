@@ -50,7 +50,7 @@ export default function BeliefStatementSection() {
         <div className="glass-card dark-container rounded-2xl p-8 md:p-12">
           <div className="space-y-6 text-gold-metallic leading-relaxed">
             <p>
-              GCMA believes that meaningful social change begins with access, awareness, and participation. We are committed to creating affordable learning opportunities for government school students to develop English communication skills, empowering them to express their talents with confidence.
+              GCMA believes that meaningful social change begins with access, awareness, and participation. We are committed to creating affordable learning opportunities for school students to develop English communication skills, empowering them to express their talents with confidence.
             </p>
             <p>
               <span className="text-gold-metallic font-semibold">GCMA provides platforms for both adults and children to actively practice social service</span> by participating in community programs that promote awareness, human ethics, dignity, and fundamental rights. <span className="text-gold-metallic font-semibold">By encouraging involvement in charitable initiatives and awareness-driven activities, we nurture responsible citizens and cultivate a culture of compassion, inclusion, and social responsibility.</span>

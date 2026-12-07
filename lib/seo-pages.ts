@@ -185,26 +185,15 @@ export const seoPages = {
     path: '/english-classes/adults',
     keywords: ['English classes for adults', 'IELTS coaching', 'PTE preparation', 'OET classes'],
   }),
-  englishGovtStudents: buildPageMetadata({
-    title: 'English Classes for Government School Students',
+  englishSchoolStudents: buildPageMetadata({
+    title: 'English Classes for School Students',
     description:
-      'English language support for government school students, including communication skills, exam readiness, and confidence-building programs from GCMA.',
-    path: '/english-classes/govt-students',
+      'English language support for school students, including communication skills, exam readiness, and confidence-building programs from GCMA.',
+    path: '/english-classes/school-students',
     keywords: [
-      'government school English classes',
+      'school English classes',
       'student English coaching',
       'school English support',
-    ],
-  }),
-  englishPrivateStudents: buildPageMetadata({
-    title: 'English Classes for Private School Students',
-    description:
-      'English classes for private school students focused on fluency, academic communication, and exam preparation for future study abroad pathways.',
-    path: '/english-classes/private-students',
-    keywords: [
-      'private school English classes',
-      'student English coaching',
-      'academic English support',
     ],
   }),
   gcmaProjects: buildPageMetadata({

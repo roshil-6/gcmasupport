@@ -5,6 +5,7 @@ import crypto from 'crypto'
 import fs from 'fs/promises'
 import path from 'path'
 import type { StoredFileValue } from '@/lib/upload-file-value'
+import { BLOB_ACCESS } from '@/lib/blob-access'
 
 export type { StoredFileValue }
 
@@ -55,7 +56,7 @@ export async function storeUpload(
   if (token) {
     const pathname = `submissions/${ctx.submissionType}/${ctx.fieldName}/${Date.now()}-${sanitizeFilename(filename)}`
     const blob = await put(pathname, buf, {
-      access: 'public',
+      access: BLOB_ACCESS,
       token,
       contentType: contentType || undefined,
       multipart: size >= 4 * 1024 * 1024,
@@ -65,6 +66,7 @@ export async function storeUpload(
       size,
       contentType,
       storage: 'vercel-blob',
+      access: BLOB_ACCESS,
       url: blob.url,
       pathname: blob.pathname,
     }

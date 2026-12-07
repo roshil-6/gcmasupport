@@ -1234,7 +1234,7 @@ export default function NclexSyllabusPage() {
           <p>
             NCLEX-RN Master Syllabus &nbsp;·&nbsp; <strong className="text-gold-metallic">Next Generation NCLEX (NGN) Aligned</strong> &nbsp;·&nbsp; All modules mapped to NCSBN Test Plan
           </p>
-          <p className="italic text-gold-metallic/80">
+          <p className="text-gold-metallic/80">
             Study consistently · Practice daily · You've got this 🩺
           </p>
         </footer>

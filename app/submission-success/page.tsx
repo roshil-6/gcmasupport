@@ -15,12 +15,12 @@ export const metadata = buildPageMetadata({
   noIndex: true,
 })
 
-export default function SubmissionSuccessPage({
+export default async function SubmissionSuccessPage({
   searchParams,
 }: {
-  searchParams: Record<string, string | string[] | undefined>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const raw = searchParams.type
+  const raw = (await searchParams).type
   const typeParam =
     typeof raw === 'string' ? raw : Array.isArray(raw) && raw[0] ? raw[0] : undefined
 

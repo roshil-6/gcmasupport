@@ -94,7 +94,7 @@ export default function ImmigrationFraudSection() {
         })
         router.push(thankYouSearchPath('immigration-fraud'))
       } else {
-        throw new Error(data.error || 'Submission failed. Please try again.')
+        throw new Error(data.error || data.message || 'Submission failed. Please try again.')
       }
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'An error occurred. Please try again.')

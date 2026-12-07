@@ -1,4 +1,4 @@
-import type { StoredFileValue } from '@/lib/upload-file-value'
+import { blobAccessOf, type StoredFileValue } from '@/lib/upload-file-value'
 
 function isTrustedVercelBlobUrl(urlStr: string): boolean {
   try {
@@ -33,6 +33,7 @@ export function parseClientUploadedBlobRef(raw: string): StoredFileValue | null 
           ? o.contentType
           : 'application/octet-stream',
       storage: 'vercel-blob',
+      access: blobAccessOf(o),
       url: o.url,
       pathname: typeof o.pathname === 'string' ? o.pathname : undefined,
     }

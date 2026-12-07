@@ -100,9 +100,9 @@ export function formatSubmissionValueForAdmin(value: unknown): string {
     if (isStoredFileValue(value)) {
       const size = formatBytes(value.size)
       if (value.storage === 'vercel-blob') {
-        return `${value.filename} · ${size} · ${value.contentType || '—'} · Vercel Blob (use Open link below)`
+        return `${value.filename} · ${size} · ${value.contentType || '—'} · ${value.access === 'private' ? 'private file' : 'Vercel Blob'} (use Open link below)`
       }
-      return `${value.filename} · ${size} · ${value.contentType || '—'} · local file (use Download link below)`
+      return `${value.filename} · ${size} · ${value.contentType || '—'} · local file (use Open link below)`
     }
     if (isLegacyFileMetadataOnly(value)) {
       const size = typeof o.size === 'number' ? formatBytes(o.size) : '—'

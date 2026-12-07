@@ -2,12 +2,12 @@ import { redirect } from 'next/navigation'
 import { thankYouSearchPath, SUBMISSION_SUCCESS_PATH } from '@/lib/thank-you-path'
 
 /** Legacy URL; all traffic goes to the dedicated submission success page. */
-export default function ThankYouLegacyRedirect({
+export default async function ThankYouLegacyRedirect({
   searchParams,
 }: {
-  searchParams: Record<string, string | string[] | undefined>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const raw = searchParams.type
+  const raw = (await searchParams).type
   const typeParam =
     typeof raw === 'string' ? raw : Array.isArray(raw) && raw[0] ? raw[0] : undefined
   if (typeParam) {

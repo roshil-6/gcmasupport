@@ -42,7 +42,7 @@ export default function EnglishClassInquiryForm({
         setMessage('')
         router.push(thankYouPathFromSubmissionsApi(apiEndpoint) ?? SUBMISSION_SUCCESS_PATH)
       } else {
-        throw new Error(data.error || 'Something went wrong')
+        throw new Error(data.error || data.message || 'Something went wrong')
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Submission failed')

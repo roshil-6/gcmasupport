@@ -1,9 +1,11 @@
+import crypto from 'crypto'
 import fs from 'fs'
 import path from 'path'
 import type { SubmissionType } from './submission-types'
 import { SUBMISSION_TYPES } from './submission-types'
 import { ensureSubmissionsSchema, getSql } from './db'
 import { MissingDatabaseUrlError } from './submission-api-errors'
+import { sanitizeSubmissionData } from './sanitize-submission'
 
 export type { SubmissionType }
 export {
@@ -117,9 +119,9 @@ export async function saveSubmission(
   data: Record<string, any>
 ): Promise<Submission> {
   const submission: Submission = {
-    id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    id: `${Date.now()}-${crypto.randomBytes(6).toString('hex')}`,
     type,
-    data,
+    data: sanitizeSubmissionData(data),
     submittedAt: new Date().toISOString(),
     status: 'pending',
   }
@@ -133,21 +135,27 @@ export async function saveSubmission(
     return submission
   }
 
-  try {
-    await ensureSubmissionsSchema(db)
-    await db`
-      INSERT INTO submissions (id, type, data, submitted_at, status)
-      VALUES (
-        ${submission.id},
-        ${submission.type},
-        ${db.json(submission.data)},
-        ${submission.submittedAt},
-        ${submission.status ?? 'pending'}
-      )
-    `
-  } catch (err) {
-    console.error('Postgres saveSubmission error:', err)
-    throw err
+  // Try twice: a brief database hiccup should not lose someone's form.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await ensureSubmissionsSchema(db)
+      await db`
+        INSERT INTO submissions (id, type, data, submitted_at, status)
+        VALUES (
+          ${submission.id},
+          ${submission.type},
+          ${db.json(submission.data as Parameters<typeof db.json>[0])},
+          ${submission.submittedAt},
+          ${submission.status ?? 'pending'}
+        )
+        ON CONFLICT (id) DO NOTHING
+      `
+      break
+    } catch (err) {
+      console.error(`Postgres saveSubmission error (attempt ${attempt}):`, err)
+      if (attempt >= 2) throw err
+      await new Promise((r) => setTimeout(r, 600))
+    }
   }
   return submission
 }

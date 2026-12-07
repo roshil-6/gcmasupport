@@ -201,7 +201,7 @@ export const seoContent = {
     ],
     links: [
       { href: '/tutors', label: 'Become a volunteer tutor' },
-      { href: '/english-classes/govt-students', label: 'English support for students' },
+      { href: '/english-classes/school-students', label: 'English support for students' },
     ],
     breadcrumbs: [
       homeCrumb,
@@ -213,15 +213,14 @@ export const seoContent = {
       'Break the Silence connects students and volunteer tutors for affordable English communication training, confidence building, and community-led language support.',
   }),
   englishClasses: pageSeo({
-    heading: 'English Classes for Adults and School Students',
+    heading: 'English Classes for School Students and Adults',
     paragraphs: [
-      'GCMA English programs support adults, government school students, and private school students with spoken English, exam preparation, and academic communication skills.',
+      'GCMA runs free English classes for school students, and the paid English Academy helps adults with spoken English and exam preparation.',
       'Training options include IELTS, PTE, OET, and general English pathways designed for learners preparing for study abroad, nursing registration, or professional migration goals.',
     ],
     links: [
       { href: '/english-classes/adults', label: 'Adult English classes' },
-      { href: '/english-classes/govt-students', label: 'Government school students' },
-      { href: '/english-classes/private-students', label: 'Private school students' },
+      { href: '/english-classes/school-students', label: 'School students' },
     ],
     breadcrumbs: [homeCrumb, { name: 'English classes', path: '/english-classes/adults' }],
     pagePath: '/english-classes/adults',

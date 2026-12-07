@@ -1758,3 +1758,715 @@ body.theme-light .mobile-hero-desc {
 }
 
 
+
+/* ---------- Book-style homepage (components/BookPages.tsx) ---------- */
+.book-root {
+  perspective: 2400px;
+  isolation: isolate;
+}
+/* Pages are see-through so the interactive hexagon background shows;
+   only the sheet that is flipping gets a solid paper background. */
+.book-page {
+  background: transparent;
+  transform-origin: left center;
+  backface-visibility: hidden;
+  transition:
+    transform 650ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 650ms ease,
+    visibility 0s linear 0s;
+  scrollbar-width: thin;
+}
+.book-page[data-moving='true'] {
+  background: var(--light-bg, #ffffff);
+  box-shadow: 0 0 40px rgba(61, 31, 10, 0.25);
+}
+.book-page[data-state='current'] {
+  transform: none;
+  visibility: visible;
+}
+/* The page underneath stays visible only while a page flips back over it. */
+.book-page[data-state='next'],
+.book-page[data-state='later'] {
+  transform: none;
+  visibility: hidden;
+  transition: visibility 0s linear 650ms;
+}
+.book-page[data-state='turned'] {
+  transform: rotateY(-100deg);
+  visibility: hidden;
+  transition:
+    transform 650ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 650ms ease,
+    visibility 0s linear 650ms;
+}
+/* Fixed header that stays put while pages turn */
+.site-header-bar {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(110, 83, 29, 0.12);
+}
+.book-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 200;
+  display: flex;
+  height: 3rem;
+  width: 3rem;
+  transform: translateY(-50%);
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid rgba(110, 83, 29, 0.45);
+  background: rgba(255, 255, 255, 0.9);
+  color: #6e531d;
+  font-size: 2rem;
+  line-height: 1;
+  box-shadow: 0 6px 20px rgba(61, 31, 10, 0.18);
+  transition: opacity 200ms, background 200ms;
+}
+.book-arrow:hover:not(:disabled) {
+  background: #f9f2e7;
+}
+.book-arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (max-width: 767px) {
+  .book-arrow {
+    top: auto;
+    bottom: 0.75rem;
+    transform: none;
+    height: 2.5rem;
+    width: 2.5rem;
+  }
+  .book-arrow.left-2 { left: 4.75rem; }
+  .book-arrow.right-2 { right: auto; left: 7.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-page,
+  .book-page[data-state='turned'],
+  .book-page[data-state='next'],
+  .book-page[data-state='later'] {
+    transition: visibility 0s;
+  }
+}
+
+/* =====================================================================
+   PREMIUM LAYER: warm ivory paper, espresso ink, brushed gold.
+   Placed last so it refines the existing styles without rewriting them.
+   ===================================================================== */
+:root {
+  --ivory: #fbf8f1;
+  --ivory-deep: #f3ecdd;
+  --paper: #fffdf8;
+  --espresso: #3d1f0a;
+  --ink: #2a1d12;
+  --ink-soft: #5c4a36;
+  --gold-hair: rgba(176, 138, 62, 0.32);
+  --gold-line: #b08a3e;
+  --gold-brushed: linear-gradient(135deg, #efdca8 0%, #d6b46a 38%, #c39a4c 62%, #a98238 100%);
+  --ease-lux: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+body.theme-light {
+  background: var(--ivory);
+  color: var(--ink);
+}
+
+::selection {
+  background: rgba(214, 180, 106, 0.45);
+  color: var(--espresso);
+}
+
+/* Display type: Cormorant reads more refined a touch lighter and tighter */
+h1.font-bold, h2.font-bold, h3.font-bold,
+h1.font-extrabold, h2.font-extrabold, h3.font-extrabold {
+  font-weight: 600;
+}
+h1, h2 {
+  letter-spacing: -0.015em;
+}
+
+/* Small-caps eyebrow used across the site */
+.eyebrow {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold-line);
+}
+
+/* Hairline ornament */
+.ornament {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--gold-line);
+}
+.ornament::before,
+.ornament::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, var(--gold-hair), transparent);
+}
+
+/* ---------- Buttons: brushed gold, quiet shadow, engraved label ---------- */
+.btn-gold,
+.btn-gold.btn-gold-lighter {
+  position: relative;
+  overflow: hidden;
+  background: var(--gold-brushed);
+  color: var(--espresso);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.86em;
+  border: 1px solid rgba(122, 93, 28, 0.35);
+  border-radius: 999px;
+  text-shadow: 0 1px 0 rgba(255, 250, 235, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 14px 28px -16px rgba(61, 31, 10, 0.55);
+  transition: box-shadow 0.4s var(--ease-lux), transform 0.4s var(--ease-lux), filter 0.4s var(--ease-lux);
+}
+.btn-gold::after {
+  /* slow sheen sweep on hover */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.9s var(--ease-lux);
+  pointer-events: none;
+}
+.btn-gold:hover {
+  background: var(--gold-brushed);
+  transform: translateY(-1px);
+  filter: saturate(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 18px 34px -16px rgba(61, 31, 10, 0.6);
+}
+.btn-gold:hover::after {
+  transform: translateX(120%);
+}
+
+.btn-ivory {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--gold-line);
+  background: rgba(255, 253, 248, 0.92);
+  color: var(--espresso);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.86em;
+  box-shadow: 0 14px 28px -20px rgba(61, 31, 10, 0.45);
+  transition: background 0.4s var(--ease-lux), border-color 0.4s var(--ease-lux), transform 0.4s var(--ease-lux);
+}
+.btn-ivory:hover {
+  background: var(--ivory-deep);
+  transform: translateY(-1px);
+}
+
+/* ---------- Cards on the homepage book: paper, hairlines, soft depth ---------- */
+[data-book-page] .bg-white {
+  background-color: var(--paper);
+}
+[data-book-page] .shadow-xl,
+[data-book-page] .shadow-2xl {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 40px 80px -48px rgba(61, 31, 10, 0.35),
+    0 2px 6px -2px rgba(61, 31, 10, 0.06);
+}
+[data-book-page] [class*="border-gold-metallic"] {
+  border-color: var(--gold-hair);
+}
+/* Pill eyebrows become engraved small caps */
+[data-book-page] .rounded-full.uppercase {
+  background: transparent;
+  border-color: var(--gold-hair);
+  color: var(--gold-line);
+  font-size: 0.66rem;
+  letter-spacing: 0.26em;
+  padding: 0.35rem 0.9rem;
+}
+[data-book-page] img {
+  transition: transform 1.2s var(--ease-lux), filter 1.2s var(--ease-lux);
+}
+[data-book-page] .rounded-3xl:hover img,
+[data-book-page] .rounded-2xl:hover img {
+  transform: scale(1.02);
+}
+
+/* ---------- Header ---------- */
+.site-header-bar {
+  background: rgba(251, 248, 241, 0.8);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 1px solid var(--gold-hair);
+}
+.nav-link-lux {
+  position: relative;
+  padding: 0.5rem 0.15rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--espresso);
+  white-space: nowrap;
+}
+.nav-link-lux::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  right: 50%;
+  bottom: 0.2rem;
+  height: 1px;
+  background: var(--gold-line);
+  transition: left 0.45s var(--ease-lux), right 0.45s var(--ease-lux);
+}
+.nav-link-lux:hover::after,
+.nav-link-lux[aria-current="page"]::after {
+  left: 0;
+  right: 0;
+}
+.mobile-nav-header {
+  background: rgba(251, 248, 241, 0.85) !important;
+  border-bottom: 1px solid var(--gold-hair);
+}
+.wordmark {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  color: var(--espresso);
+}
+
+/* ---------- Book chrome ---------- */
+.book-root {
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.6), transparent 60%);
+}
+.book-page[data-state="current"] {
+  /* faint gutter shadow along the spine */
+  box-shadow: inset 24px 0 40px -34px rgba(61, 31, 10, 0.28);
+}
+.book-page[data-moving="true"] {
+  background:
+    linear-gradient(90deg, rgba(61, 31, 10, 0.06), transparent 8%, transparent 92%, rgba(61, 31, 10, 0.08)),
+    var(--paper);
+  box-shadow: 0 0 60px rgba(61, 31, 10, 0.22);
+}
+.book-arrow {
+  height: 3.25rem;
+  width: 3.25rem;
+  border: 1px solid var(--gold-hair);
+  background: rgba(255, 253, 248, 0.85);
+  backdrop-filter: blur(8px);
+  color: var(--espresso);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.9rem;
+  box-shadow: 0 18px 30px -20px rgba(61, 31, 10, 0.5);
+  transition: background 0.4s var(--ease-lux), border-color 0.4s var(--ease-lux), transform 0.4s var(--ease-lux);
+}
+.book-arrow:hover:not(:disabled) {
+  background: var(--paper);
+  border-color: var(--gold-line);
+  transform: translateY(-50%) scale(1.04);
+}
+@media (max-width: 767px) {
+  .book-arrow { height: 2.6rem; width: 2.6rem; font-size: 1.5rem; }
+  .book-arrow:hover:not(:disabled) { transform: none; }
+}
+.book-folio {
+  font-family: var(--font-display), Georgia, serif;
+  color: var(--espresso);
+}
+.book-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--gold-hair);
+  z-index: 200;
+}
+.book-progress > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #c39a4c, #e6cc8a);
+  transition: width 0.9s var(--ease-lux);
+}
+.toc-leader {
+  flex: 1;
+  margin: 0 0.5rem;
+  border-bottom: 1px dotted rgba(122, 93, 28, 0.45);
+  transform: translateY(-0.3em);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-gold::after { display: none; }
+  .nav-link-lux::after,
+  .book-progress > span,
+  [data-book-page] img { transition: none; }
+}
+
+/* ---------- Swipe / drag to turn ---------- */
+.book-page {
+  /* let the browser scroll vertically; horizontal moves are ours to turn pages */
+  touch-action: pan-y pinch-zoom;
+}
+.book-page[data-dragging='true'] {
+  background:
+    linear-gradient(90deg, rgba(61, 31, 10, 0.06), transparent 8%, transparent 92%, rgba(61, 31, 10, 0.08)),
+    var(--paper, #fffdf8);
+  box-shadow: 0 0 60px rgba(61, 31, 10, 0.22);
+}
+.book-root.is-dragging,
+.book-root.is-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+.swipe-hint {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transform: translateY(-50%);
+  padding: 0.7rem 0.9rem 0.7rem 1.1rem;
+  border: 1px solid var(--gold-hair, rgba(176, 138, 62, 0.32));
+  border-right: none;
+  border-radius: 999px 0 0 999px;
+  background: rgba(255, 253, 248, 0.9);
+  backdrop-filter: blur(8px);
+  color: var(--espresso, #3d1f0a);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  box-shadow: 0 18px 30px -20px rgba(61, 31, 10, 0.5);
+  pointer-events: none;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.swipe-hint[data-hidden='true'] {
+  opacity: 0;
+  transform: translate(30%, -50%);
+}
+.swipe-hint-arrow {
+  display: inline-block;
+  font-size: 1rem;
+  letter-spacing: 0;
+  animation: swipe-nudge 1.6s ease-in-out infinite;
+}
+@keyframes swipe-nudge {
+  0%, 100% { transform: translateX(0); opacity: 0.5; }
+  50% { transform: translateX(-6px); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipe-hint-arrow { animation: none; }
+}
+
+/* Images and links inside the book must not start the browser's own drag */
+.book-root img,
+.book-root a {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+/* ---------- Compact sections: each book page fits more on one screen ---------- */
+.book-sheet { zoom: 0.92; }
+@media (min-width: 768px) {
+  .book-sheet { zoom: 0.82; }
+}
+
+/* ---------- Running news strip ---------- */
+.news-ticker {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  overflow: hidden;
+  border-top: 1px solid var(--gold-hair);
+  border-bottom: 1px solid var(--gold-hair);
+  background: var(--paper);
+}
+.news-ticker-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  padding: 0.6rem 1.1rem;
+  background: var(--espresso);
+  color: var(--ivory) !important;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.news-ticker-viewport {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.news-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: news-run 90s linear infinite;
+}
+.news-ticker:hover .news-ticker-track,
+.news-ticker:focus-within .news-ticker-track { animation-play-state: paused; }
+@keyframes news-run { to { transform: translateX(-50%); } }
+.news-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 1.4rem;
+  white-space: nowrap;
+  font-size: 0.82rem;
+  color: var(--ink) !important;
+  border-right: 1px solid var(--gold-hair);
+}
+.news-ticker-item:hover .news-ticker-title { color: var(--gold-line); text-decoration: underline; text-underline-offset: 3px; }
+.news-ticker-outlet {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 700;
+  color: var(--gold-line);
+}
+.news-ticker-date { font-size: 0.68rem; color: var(--ink-soft); }
+@media (prefers-reduced-motion: reduce) {
+  .news-ticker-track { animation: none; }
+  .news-ticker-viewport { overflow-x: auto; }
+}
+
+/* ---------- Footer band (dark, office + phone) ---------- */
+.site-footer-band {
+  background: linear-gradient(160deg, #3d1f0a 0%, #2b1606 100%);
+  border: 1px solid rgba(176, 138, 62, 0.35);
+  box-shadow: 0 30px 60px -40px rgba(61, 31, 10, 0.7);
+}
+.site-footer-band,
+.site-footer-band p,
+.site-footer-band a,
+.site-footer-band address { color: #fbf8f1 !important; }
+.site-footer-band .footer-band-eyebrow {
+  color: #e2b457 !important;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.site-footer-band .footer-band-link {
+  color: #e2b457 !important;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.site-footer-band .footer-band-link:hover { color: #fbf8f1 !important; }
+.site-footer-band .footer-band-dot { color: rgba(226, 180, 87, 0.6); }
+
+/* ---------- News bar pinned to the bottom of the homepage ---------- */
+:root { --news-ticker-h: 28px; --news-address-h: 28px; --news-bar-h: calc(var(--news-ticker-h) + var(--news-address-h)); }
+.news-bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 150;
+  height: var(--news-bar-h);
+  display: flex;
+  flex-direction: column;
+}
+.news-bar .news-ticker {
+  height: var(--news-ticker-h);
+  border-bottom: 0;
+  box-shadow: 0 -12px 30px -24px rgba(61, 31, 10, 0.45);
+}
+.news-bar .news-ticker-label { padding-block: 0; padding-inline: 0.85rem; font-size: 0.6rem; }
+/* Fill the row height so headlines sit centred and the dividers reach top to bottom. */
+.news-bar .news-ticker-viewport { display: flex; }
+.news-bar .news-ticker-track { align-items: stretch; }
+.news-bar .news-ticker-item { padding-block: 0; padding-inline: 1.1rem; font-size: 0.74rem; gap: 0.45rem; }
+.news-bar .news-ticker-date { font-size: 0.64rem; }
+.news-bar .news-ticker-logo { width: 16px; height: 16px; }
+.news-bar-address {
+  height: var(--news-address-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding-inline: 1rem;
+  min-width: 0;
+  background: var(--espresso);
+  color: #fbf8f1 !important;
+  font-size: 0.74rem;
+  white-space: nowrap;
+  border-top: 1px solid rgba(214, 180, 106, 0.35);
+}
+.news-bar-address svg { color: #e2b457; }
+.news-bar-address-label {
+  color: #e2b457;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.news-bar-address:hover .truncate { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) {
+  :root { --news-ticker-h: 26px; --news-address-h: 26px; }
+  .news-bar .news-ticker-item { font-size: 0.68rem; }
+  .news-bar-address { justify-content: flex-start; font-size: 0.68rem; }
+  .news-bar-address-label { display: none; }
+}
+/* Keep the book above the bar. */
+body:has(.news-bar) .book-root { bottom: var(--news-bar-h); }
+.news-ticker-logo {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--gold-hair);
+  flex-shrink: 0;
+}
+
+/* ---------- Fuller first screen ---------- */
+.hero-canvas {
+  background:
+    radial-gradient(ellipse 55% 60% at 50% 42%, rgba(226, 180, 87, 0.16), transparent 70%),
+    radial-gradient(ellipse 90% 70% at 50% 110%, rgba(176, 138, 62, 0.12), transparent 70%),
+    linear-gradient(180deg, #fffdf8 0%, var(--ivory) 100%);
+}
+/* The poster is a transparent WebP, so it sits on the ivory page without a blend mode.
+   (mix-blend-mode: multiply made Chrome drop the poster while a book page was turning.) */
+.hero-poster { mix-blend-mode: normal; }
+.hero-frame { border: 1px solid rgba(176, 138, 62, 0.28); border-radius: 4px; }
+.hero-frame-corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin: -1px;
+  border-top: 2px solid var(--gold-line);
+  border-left: 2px solid var(--gold-line);
+}
+.hero-side-label {
+  position: absolute;
+  top: 50%;
+  z-index: 14;
+  writing-mode: vertical-rl;
+  transform-origin: center;
+  translate: 0 -50%;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: rgba(122, 92, 40, 0.7) !important;
+  white-space: nowrap;
+}
+.hero-side-label.rotate-180 { rotate: 180deg; transform: none; }
+.hero-index { list-style: none; margin: 0; padding: 0; }
+.hero-index-item {
+  position: relative;
+  display: block;
+  padding-top: 0.85rem;
+  text-align: left;
+  border-top: 1px solid rgba(176, 138, 62, 0.35);
+}
+/* Gold rule fills from left on hover. */
+.hero-index-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 100%;
+  height: 2px;
+  background: var(--gold-line);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease-lux, ease);
+}
+.hero-index-item:hover::before,
+.hero-index-item:focus-visible::before { transform: scaleX(1); }
+.hero-index-num {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--gold-line) !important;
+}
+.hero-index-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--espresso) !important;
+}
+.hero-index-arrow {
+  color: var(--gold-line);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+.hero-index-item:hover .hero-index-arrow { opacity: 1; transform: none; }
+.hero-index-note {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--ink-soft) !important;
+}
+
+/* Right label sits low so it clears the Swipe tab at mid-height. */
+.hero-side-label.rotate-180 { top: auto; bottom: 16%; translate: none; }
+
+/* House style: classic upright text only, no italics anywhere. */
+em, i, cite, q, dfn, var, address, blockquote { font-style: normal; }
+
+/* ---------- Book page-turn buttons ---------- */
+.book-turn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid var(--gold-hair);
+  background: rgba(255, 253, 248, 0.88);
+  color: var(--espresso);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  box-shadow: 0 18px 30px -22px rgba(61, 31, 10, 0.55);
+  backdrop-filter: blur(12px);
+  transition: border-color 200ms ease, background 200ms ease, transform 200ms ease, opacity 200ms ease;
+}
+.book-turn-btn:hover:not(:disabled) {
+  border-color: var(--gold-line);
+  transform: translateY(-1px);
+}
+.book-turn-btn-next {
+  background: var(--espresso);
+  color: #e2b457;
+  border-color: rgba(214, 180, 106, 0.45);
+  padding: 0 1rem;
+}
+.book-turn-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+/* The light theme paints plain spans dark; keep text on dark buttons/bars readable. */
+.news-bar-address span:not(.news-bar-address-label) { color: #fbf8f1 !important; }
+.news-bar-address .news-bar-address-label { color: #e2b457 !important; }
+.book-turn-btn-next span { color: #e2b457 !important; }

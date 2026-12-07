@@ -6,20 +6,11 @@ import {
   SubmissionType,
   isSubmissionType,
 } from '@/lib/submissions'
-import { cookies } from 'next/headers'
-import { getConfiguredAdminPassword } from '@/lib/admin-auth'
+import { isAdminRequest } from '@/lib/admin-auth'
 
-// Simple authentication check
-async function isAuthenticated(request: NextRequest): Promise<boolean> {
-  const cookieStore = await cookies()
-  const authToken = cookieStore.get('admin-auth')
-  const adminPassword = getConfiguredAdminPassword()
-  if (!adminPassword) return false
-  return authToken?.value === adminPassword
-}
 
 export async function GET(request: NextRequest) {
-  if (!(await isAuthenticated(request))) {
+  if (!(await isAdminRequest())) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -47,7 +38,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  if (!(await isAuthenticated(request))) {
+  if (!(await isAdminRequest())) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -64,6 +55,9 @@ export async function PATCH(request: NextRequest) {
 
     if (!isSubmissionType(type)) {
       return NextResponse.json({ error: 'Invalid submission type' }, { status: 400 })
+    }
+    if (!['pending', 'reviewed', 'resolved'].includes(status) || typeof id !== 'string') {
+      return NextResponse.json({ error: 'Invalid status' }, { status: 400 })
     }
 
     const success = await updateSubmissionStatus(type, id, status)
@@ -86,7 +80,7 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  if (!(await isAuthenticated(request))) {
+  if (!(await isAdminRequest())) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
-import FloatingActions from '@/components/FloatingActions'
 import HexagonBackground from '@/components/HexagonBackground'
 import {
   SITE_DESCRIPTION,
@@ -66,7 +65,6 @@ export default function RootLayout({
         />
         <HexagonBackground />
         {children}
-        <FloatingActions />
       </body>
     </html>
   )

@@ -1,5 +1,6 @@
 import { upload } from '@vercel/blob/client'
 import type { SubmissionType } from '@/lib/submission-types'
+import { BLOB_ACCESS } from '@/lib/blob-access'
 
 export const BLOB_CLIENT_UPLOAD_PATH = '/api/blob/client-upload'
 
@@ -33,7 +34,7 @@ export async function prepareSubmissionFormData(
     if (value instanceof File && value.size > 0) {
       const pathname = `submissions/${submissionType}/${key}/${Date.now()}-${sanitizeFilename(value.name)}`
       const blob = await upload(pathname, value, {
-        access: 'public',
+        access: BLOB_ACCESS,
         handleUploadUrl: BLOB_CLIENT_UPLOAD_PATH,
         multipart: value.size >= 4 * 1024 * 1024,
       })
@@ -44,6 +45,7 @@ export async function prepareSubmissionFormData(
           size: value.size,
           contentType: value.type || 'application/octet-stream',
           storage: 'vercel-blob',
+          access: BLOB_ACCESS,
           url: blob.url,
           pathname: blob.pathname,
         })

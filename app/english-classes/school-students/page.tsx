@@ -7,7 +7,7 @@ import ShowcaseCard from '@/components/ShowcaseCard'
 import EnglishClassInquiryForm from '@/components/EnglishClassInquiryForm'
 import { useState } from 'react'
 
-export default function EnglishClassesGovtStudentsPage() {
+export default function EnglishClassesSchoolStudentsPage() {
   const [heroSrc, setHeroSrc] = useState('/english-classes/govt-students/hero-banner.jpg')
 
   return (
@@ -35,7 +35,7 @@ export default function EnglishClassesGovtStudentsPage() {
           >
             <img
               src={heroSrc}
-              alt="Government school students learning English in a classroom"
+              alt="School students learning English in a classroom"
               className="absolute inset-0 z-0 h-full w-full object-cover object-center"
               onError={() => setHeroSrc('/english-classes/govt-students/banner.jpg')}
             />
@@ -48,7 +48,7 @@ export default function EnglishClassesGovtStudentsPage() {
                       English Speaking Classes
                     </h1>
                     <p className="text-lg md:text-xl text-gold-metallic font-semibold">
-                      For Government School Students
+                      For School Students
                     </p>
                   </div>
                 </div>
@@ -60,15 +60,15 @@ export default function EnglishClassesGovtStudentsPage() {
           <div className="rounded-2xl border border-gold-metallic/40 bg-white shadow-xl p-8 md:p-12 mb-12">
             <div className="grid md:grid-cols-2 gap-8 items-center">
               <div>
-                <h2 className="text-3xl font-bold text-[#6e531d] mb-6">Why English Proficiency Matters for Government School Students</h2>
+                <h2 className="text-3xl font-bold text-[#6e531d] mb-6">Why English Proficiency Matters for School Students</h2>
                 <p className="text-lg text-[#2a241d] mb-4 leading-relaxed">
-                  English proficiency is a critical skill that opens doors to higher education, better career opportunities, and global communication. For government school students, mastering English can be a game-changer in their academic and professional journey.
+                  English proficiency is a critical skill that opens doors to higher education, better career opportunities, and global communication. For school students, mastering English can be a game-changer in their academic and professional journey.
                 </p>
                 <p className="text-base text-[#4a4238] leading-relaxed mb-4">
-                  Our specialized English speaking classes are designed specifically for government school students, addressing their unique learning needs and challenges. We provide a supportive learning environment that builds confidence and fluency in spoken English.
+                  Our specialized English speaking classes are designed specifically for school students, addressing their unique learning needs and challenges. We provide a supportive learning environment that builds confidence and fluency in spoken English.
                 </p>
                 <p className="text-base text-[#4a4238] leading-relaxed">
-                  With qualified instructors and a curriculum tailored to government school syllabi, we help students improve their communication skills, excel in examinations, and prepare for future opportunities in higher education and employment.
+                  With qualified instructors and a curriculum tailored to school syllabi, we help students improve their communication skills, excel in examinations, and prepare for future opportunities in higher education and employment.
                 </p>
               </div>
               <div
@@ -91,7 +91,7 @@ export default function EnglishClassesGovtStudentsPage() {
             <ShowcaseCard
               imageSrc="/english-classes/govt-students/feature1.jpg"
               imageAlt="Interactive Learning"
-              eyebrow="Govt Students"
+              eyebrow="School Students"
               title="Interactive Learning"
               description="Engaging activities and group discussions that make learning English fun and effective for students."
               ctaHref="/?apply=student#break-the-silence"
@@ -100,16 +100,16 @@ export default function EnglishClassesGovtStudentsPage() {
             <ShowcaseCard
               imageSrc="/english-classes/govt-students/feature2.jpg"
               imageAlt="Curriculum Alignment"
-              eyebrow="Govt Students"
+              eyebrow="School Students"
               title="Curriculum Alignment"
-              description="Classes aligned with government school curriculum to help students excel in their regular studies."
+              description="Classes aligned with the school curriculum to help students excel in their regular studies."
               ctaHref="/?apply=student#break-the-silence"
               ctaLabel="Apply as Student"
             />
             <ShowcaseCard
               imageSrc="/english-classes/govt-students/feature3.jpg"
               imageAlt="Confidence Building"
-              eyebrow="Govt Students"
+              eyebrow="School Students"
               title="Confidence Building"
               description="Focus on building speaking confidence through practice sessions and personalized feedback."
               ctaHref="/?apply=student#break-the-silence"
@@ -121,7 +121,7 @@ export default function EnglishClassesGovtStudentsPage() {
           <div className="mb-10 grid gap-8 lg:grid-cols-2 lg:items-stretch">
             <EnglishClassInquiryForm
               apiEndpoint="/api/submissions/english-govt-students"
-              headline="Request a call back — Govt school English"
+              headline="Request a call back — School English classes"
               subline="We will reach out with class details and timing. This is separate from Break the Silence student signup below."
             />
             <div className="flex flex-col justify-center text-center rounded-2xl border border-gold-metallic/30 bg-gold-metallic/10 p-8">

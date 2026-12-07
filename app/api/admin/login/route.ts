@@ -1,60 +1,62 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
-import { getConfiguredAdminPassword, normalizeAdminPassword } from '@/lib/admin-auth'
+import {
+  ADMIN_COOKIE,
+  ADMIN_SESSION_SECONDS,
+  createAdminSessionToken,
+  getConfiguredAdminPassword,
+  isCorrectAdminPassword,
+  normalizeAdminPassword,
+} from '@/lib/admin-auth'
+import { clientIp, rateLimit } from '@/lib/rate-limit'
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json()
-    const submitted = normalizeAdminPassword(
-      typeof body?.password === 'string' ? body.password : ''
-    )
+    // Slow down password guessing: 8 tries per 15 minutes per address.
+    if (!rateLimit(`login:${clientIp(request)}`, 8, 15 * 60_000)) {
+      return NextResponse.json(
+        { error: 'Too many login attempts. Please wait 15 minutes and try again.' },
+        { status: 429 }
+      )
+    }
 
-    const adminPassword = getConfiguredAdminPassword()
-    if (!adminPassword) {
+    const body = await request.json().catch(() => ({}))
+    const submitted = normalizeAdminPassword(typeof body?.password === 'string' ? body.password : '')
+
+    if (!getConfiguredAdminPassword()) {
       return NextResponse.json(
         { error: 'Admin login is not configured (set ADMIN_PASSWORD).' },
         { status: 503 }
       )
     }
 
-    if (submitted.length === 0) {
+    if (!isCorrectAdminPassword(submitted)) {
       return NextResponse.json({ error: 'Invalid password' }, { status: 401 })
     }
 
-    if (submitted === adminPassword) {
-      const cookieStore = await cookies()
-      cookieStore.set('admin-auth', adminPassword, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        path: '/',
-        maxAge: 60 * 60 * 24 * 30 // 30 days - admin stays logged in
-      })
-
-      return NextResponse.json({ success: true })
-    } else {
-      return NextResponse.json(
-        { error: 'Invalid password' },
-        { status: 401 }
-      )
-    }
+    const cookieStore = await cookies()
+    cookieStore.set(ADMIN_COOKIE, createAdminSessionToken(), {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      path: '/',
+      maxAge: ADMIN_SESSION_SECONDS,
+    })
+    return NextResponse.json({ success: true })
   } catch (error) {
     console.error('Login error:', error)
-    return NextResponse.json(
-      { error: 'Login failed' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Login failed' }, { status: 500 })
   }
 }
 
-export async function DELETE(request: NextRequest) {
+export async function DELETE() {
   const cookieStore = await cookies()
-  cookieStore.set('admin-auth', '', {
+  cookieStore.set(ADMIN_COOKIE, '', {
     path: '/',
     maxAge: 0,
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: 'strict',
   })
   return NextResponse.json({ success: true })
 }

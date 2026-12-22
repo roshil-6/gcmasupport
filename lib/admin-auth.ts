@@ -23,12 +23,9 @@ export function normalizeAdminPassword(raw: string | undefined | null): string {
   return s
 }
 
-/**
- * The admin password comes from the ADMIN_PASSWORD env var, with a built-in
- * fallback kept for now. TODO (next update): remove the fallback.
- */
+/** The admin password comes only from ADMIN_PASSWORD. Without it, nobody can log in. */
 export function getConfiguredAdminPassword(): string {
-  return normalizeAdminPassword(process.env.ADMIN_PASSWORD || 'senorateam000')
+  return normalizeAdminPassword(process.env.ADMIN_PASSWORD)
 }
 
 function safeEqual(a: string, b: string): boolean {

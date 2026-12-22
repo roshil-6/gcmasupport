@@ -10,6 +10,7 @@ export type SubmissionType =
   | 'contact'
   | 'nurses-applications'
   | 'nursing-au-financial-support'
+  | 'financial-aid-general'
   | 'nursing-au-fully-funded'
   | 'study-abroad-consultation'
   | 'uae-job-search'
@@ -28,6 +29,7 @@ export const SUBMISSION_TYPES: SubmissionType[] = [
   'contact',
   'nurses-applications',
   'nursing-au-financial-support',
+  'financial-aid-general',
   'nursing-au-fully-funded',
   'study-abroad-consultation',
   'uae-job-search',
@@ -47,6 +49,7 @@ export const SUBMISSION_TYPE_LABELS: Record<SubmissionType, string> = {
   contact: 'Contact',
   'nurses-applications': 'Nurses applications',
   'nursing-au-financial-support': 'Australia — Nursing financial support',
+  'financial-aid-general': 'Financial aid — General',
   'nursing-au-fully-funded': 'Australia — Nursing fully funded program',
   'study-abroad-consultation': 'Study abroad consultation',
   'uae-job-search': 'Travel — UAE job search application',

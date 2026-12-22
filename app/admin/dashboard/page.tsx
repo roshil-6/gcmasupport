@@ -15,6 +15,7 @@ import {
   getSubmissionPersonName,
   orderedSubmissionDataEntries,
 } from '@/lib/submission-display'
+import FilePreview from '@/components/admin/FilePreview'
 import NotificationBar, { type AdminNotifications } from '@/components/admin/NotificationBar'
 import { adminFileHref, isStoredFileValue } from '@/lib/upload-file-value'
 
@@ -477,6 +478,7 @@ export default function AdminDashboard() {
                         </p>
                         {isStoredFileValue(value) ? (
                           <div className="flex flex-col gap-2">
+                            <FilePreview file={value} />
                             <a
                               href={adminFileHref(value)}
                               target="_blank"

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { BLOB_ALLOWED_CONTENT_TYPES, BLOB_MAX_BYTES } from '@/lib/allowed-uploads'
 import { isSubmissionType } from '@/lib/submission-types'
 import { clientIp, rateLimit } from '@/lib/rate-limit'
+import { notifyStaff } from '@/lib/submission-api-errors'
 
 /** Upload paths look like submissions/<form type>/<field>/<file>. */
 function isAllowedUploadPath(pathname: string): boolean {
@@ -22,6 +23,7 @@ export const runtime = 'nodejs'
 export async function POST(request: Request): Promise<NextResponse> {
   const token = process.env.BLOB_READ_WRITE_TOKEN?.trim()
   if (!token) {
+    notifyStaff('uploads', 'File upload could not start')
     return NextResponse.json({ error: 'Blob storage is not configured.' }, { status: 503 })
   }
 

@@ -65,6 +65,7 @@ export const helpServiceLinks: PathLink[] = [
   { href: '/nursing-registration', label: 'Nursing registration', note: 'Australia, UK, Canada, USA & more' },
   { href: '/visit-visa', label: 'Visit visa' },
   { href: '/travel', label: 'Travel & UAE job search' },
+  { href: '/financial-aid', label: 'Apply for financial aid', note: 'General financial support' },
 ]
 
 /** Paid training courses, listed under "Training" in Our services. */

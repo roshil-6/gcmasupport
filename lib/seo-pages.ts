@@ -167,6 +167,13 @@ export const seoPages = {
       'Express Entry guidance',
     ],
   }),
+  financialAid: buildPageMetadata({
+    title: 'Apply for Financial Aid',
+    description:
+      'Apply to GCMA for general financial aid if you are in genuine need of support for migration-related assistance.',
+    path: '/financial-aid',
+    keywords: ['GCMA financial aid', 'financial support application', 'migration welfare support'],
+  }),
   uaeJobSearchTravel: buildPageMetadata({
     title: 'UAE Job Search Travel Support',
     description:

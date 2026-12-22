@@ -9,6 +9,7 @@ const routes = [
   '/study-abroad',
   '/travel',
   '/travel/uae-job-search',
+  '/financial-aid',
   '/visit-visa',
   '/tutors',
   '/charity-support',

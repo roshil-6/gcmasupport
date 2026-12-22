@@ -10,7 +10,9 @@ import {
 } from '@/lib/submission-types'
 import {
   formatSubmissionValueForAdmin,
+  getSubmissionContact,
   getSubmissionFieldLabel,
+  getSubmissionPersonName,
   orderedSubmissionDataEntries,
 } from '@/lib/submission-display'
 import { adminFileHref, isStoredFileValue } from '@/lib/upload-file-value'
@@ -28,6 +30,8 @@ export default function AdminDashboard() {
   const [isLoading, setIsLoading] = useState(true)
   const [selectedType, setSelectedType] = useState<string>('all')
   const [error, setError] = useState('')
+  /** `type:id` of the opened submission; null shows the list of people. */
+  const [openKey, setOpenKey] = useState<string | null>(null)
   const router = useRouter()
 
   const loadSubmissions = useCallback(
@@ -128,6 +132,14 @@ export default function AdminDashboard() {
     }
   }
 
+  const submissionKey = (s: Submission) => `${s.type}:${s.id}`
+  const openSubmission = submissions.find((s) => submissionKey(s) === openKey)
+
+  const selectType = (type: string) => {
+    setSelectedType(type)
+    setOpenKey(null)
+  }
+
   const formatType = (type: string) => getSubmissionTypeLabel(type)
 
   const getStatusColor = (status?: string) => {
@@ -184,7 +196,7 @@ export default function AdminDashboard() {
               <li>
                 <button
                   type="button"
-                  onClick={() => setSelectedType('all')}
+                  onClick={() => selectType('all')}
                   className={`w-full px-4 py-3 text-left text-sm font-semibold transition-colors ${
                     selectedType === 'all'
                       ? 'bg-gold-metallic/25 text-[#35063e]'
@@ -198,7 +210,7 @@ export default function AdminDashboard() {
                 <li key={type}>
                   <button
                     type="button"
-                    onClick={() => setSelectedType(type)}
+                    onClick={() => selectType(type)}
                     className={`w-full px-4 py-3 text-left text-sm font-semibold leading-snug transition-colors ${
                       selectedType === type
                         ? 'bg-gold-metallic/25 text-[#35063e]'
@@ -217,7 +229,7 @@ export default function AdminDashboard() {
               <label className="mb-2 block text-sm font-medium text-gold-metallic">Filter by type</label>
               <select
                 value={selectedType}
-                onChange={(e) => setSelectedType(e.target.value)}
+                onChange={(e) => selectType(e.target.value)}
                 className="w-full px-4 py-3 bg-[#f3efe6] border border-[#35063e]/25 rounded-lg text-[#35063e] cursor-pointer appearance-none focus:outline-none focus:ring-2 focus:ring-gold-metallic focus:border-transparent transition-all"
               >
                 <option value="all">All types</option>
@@ -242,18 +254,68 @@ export default function AdminDashboard() {
           <div className="rounded-2xl border border-[#35063e]/20 bg-white p-12 text-center shadow-md">
             <p className="text-[#35063e]/80">No submissions found</p>
           </div>
+        ) : !openSubmission ? (
+          <div className="overflow-hidden rounded-2xl border border-[#35063e]/25 bg-white shadow-md">
+            <p className="border-b border-[#35063e]/15 bg-[#f8f5ef] px-5 py-3 text-sm font-semibold text-[#35063e]">
+              {submissions.length} {submissions.length === 1 ? 'submission' : 'submissions'} — click a name to open it
+            </p>
+            <ul className="divide-y divide-[#35063e]/10">
+              {submissions.map((submission) => (
+                <li key={submissionKey(submission)}>
+                  <button
+                    type="button"
+                    onClick={() => setOpenKey(submissionKey(submission))}
+                    className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4 text-left transition-colors hover:bg-gold-metallic/15"
+                  >
+                    <span className="min-w-0">
+                      <span className="block break-words text-base font-bold text-[#35063e]">
+                        {getSubmissionPersonName(submission.data)}
+                      </span>
+                      <span className="block break-words text-sm text-[#35063e]/75">
+                        {[
+                          selectedType === 'all' ? formatType(submission.type) : '',
+                          getSubmissionContact(submission.data),
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                    </span>
+                    <span className="flex items-center gap-3">
+                      <span className="text-sm text-[#35063e]/75">
+                        {new Date(submission.submittedAt).toLocaleString()}
+                      </span>
+                      <span
+                        className={`rounded-full border px-3 py-1 text-xs font-semibold ${getStatusColor(
+                          submission.status
+                        )}`}
+                      >
+                        {submission.status || 'pending'}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : (
           <div className="space-y-4">
-            {submissions.map((submission) => (
+            <button
+              type="button"
+              onClick={() => setOpenKey(null)}
+              className="rounded-lg border-2 border-[#35063e]/40 bg-white px-4 py-2 text-sm font-semibold text-[#35063e] transition-colors hover:border-gold-metallic hover:bg-gold-metallic/15"
+            >
+              ← Back to list
+            </button>
+            {[openSubmission].map((submission) => (
               <div
-                key={`${submission.type}:${submission.id}`}
+                key={submissionKey(submission)}
                 className="rounded-2xl border border-[#35063e]/25 bg-white p-6 shadow-md transition-colors hover:border-[#35063e]/40"
               >
                 <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <div className="mb-2 flex flex-wrap items-center gap-3">
                       <h3 className="font-display text-xl font-bold text-[#35063e]">
-                        {formatType(submission.type)}
+                        {getSubmissionPersonName(submission.data)}
                       </h3>
                       <span
                         className={`rounded-full border px-3 py-1 text-xs font-semibold ${getStatusColor(
@@ -263,6 +325,7 @@ export default function AdminDashboard() {
                         {submission.status || 'pending'}
                       </span>
                     </div>
+                    <p className="text-sm font-semibold text-[#35063e]">{formatType(submission.type)}</p>
                     <p className="text-sm font-medium text-[#35063e]/85">
                       Submitted:{' '}
                       <span className="text-[#1a1a1a]">

@@ -17,12 +17,26 @@ export {
 
 const DATA_DIR = path.join(process.cwd(), 'data')
 
+/**
+ * JSON files under data/ are for local development only. A production site, on
+ * any host, must use Postgres (Railway): it reports an error rather than
+ * quietly keeping someone's form in a file.
+ */
+const LOCAL_FILES_ALLOWED = process.env.NODE_ENV !== 'production' && process.env.VERCEL !== '1'
+
+/** The Postgres client, or null when local JSON files may be used instead. */
+function getSubmissionsDb() {
+  const db = getSql()
+  if (!db && !LOCAL_FILES_ALLOWED) throw new MissingDatabaseUrlError()
+  return db
+}
+
 // Ensure data directory exists (local / file-only mode)
-if (!fs.existsSync(DATA_DIR)) {
+if (LOCAL_FILES_ALLOWED && !fs.existsSync(DATA_DIR)) {
   try {
     fs.mkdirSync(DATA_DIR, { recursive: true })
   } catch {
-    /* Vercel etc.: read-only FS; DATABASE_URL mode skips files */
+    /* read-only file system: DATABASE_URL mode skips files */
   }
 }
 
@@ -126,11 +140,8 @@ export async function saveSubmission(
     status: 'pending',
   }
 
-  const db = getSql()
+  const db = getSubmissionsDb()
   if (!db) {
-    if (process.env.VERCEL === '1') {
-      throw new MissingDatabaseUrlError()
-    }
     saveSubmissionToFile(submission)
     return submission
   }
@@ -166,7 +177,7 @@ export type GetSubmissionsResult = {
 }
 
 export async function getSubmissions(type?: SubmissionType): Promise<GetSubmissionsResult> {
-  const db = getSql()
+  const db = getSubmissionsDb()
   if (db) {
     try {
       await ensureSubmissionsSchema(db)
@@ -188,7 +199,7 @@ export async function getSubmissions(type?: SubmissionType): Promise<GetSubmissi
       }
     } catch (err) {
       console.error('Postgres getSubmissions error:', err)
-      if (process.env.VERCEL === '1') {
+      if (!LOCAL_FILES_ALLOWED) {
         throw err
       }
       /* Local dev: unreachable DB (e.g. railway.internal) — show admin data from JSON files */
@@ -232,12 +243,29 @@ export async function getSubmissions(type?: SubmissionType): Promise<GetSubmissi
   }
 }
 
+/** Submissions no staff member has attended to yet (still pending). */
+export async function countNewSubmissions(): Promise<{ count: number; latestAt: string | null }> {
+  const db = getSubmissionsDb()
+  if (db) {
+    await ensureSubmissionsSchema(db)
+    const [row] = await db`
+      SELECT count(*)::int AS n, max(submitted_at) AS latest
+      FROM submissions
+      WHERE status IS NULL OR status = 'pending'
+    `
+    return { count: Number(row.n), latestAt: row.latest ? new Date(row.latest).toISOString() : null }
+  }
+  const { submissions } = await getSubmissions()
+  const fresh = submissions.filter((s) => (s.status ?? 'pending') === 'pending')
+  return { count: fresh.length, latestAt: fresh[0]?.submittedAt ?? null }
+}
+
 export async function updateSubmissionStatus(
   type: SubmissionType,
   id: string,
   status: 'pending' | 'reviewed' | 'resolved'
 ): Promise<boolean> {
-  const db = getSql()
+  const db = getSubmissionsDb()
   if (db) {
     await ensureSubmissionsSchema(db)
     const rows = await db`
@@ -273,7 +301,7 @@ export async function deleteSubmission(
   type: SubmissionType,
   id: string
 ): Promise<boolean> {
-  const db = getSql()
+  const db = getSubmissionsDb()
   if (db) {
     await ensureSubmissionsSchema(db)
     const rows = await db`

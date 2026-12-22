@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
@@ -15,6 +15,7 @@ import {
   getSubmissionPersonName,
   orderedSubmissionDataEntries,
 } from '@/lib/submission-display'
+import NotificationBar, { type AdminNotifications } from '@/components/admin/NotificationBar'
 import { adminFileHref, isStoredFileValue } from '@/lib/upload-file-value'
 
 interface Submission {
@@ -25,6 +26,19 @@ interface Submission {
   status?: 'pending' | 'reviewed' | 'resolved'
 }
 
+/** "New" until a staff member marks it reviewed or resolved. */
+const isNew = (s: Submission) => (s.status || 'pending') === 'pending'
+
+const NOTIFICATIONS_EVERY_MS = 60_000
+
+function NewTag() {
+  return (
+    <span className="ml-2 inline-block rounded-full bg-red-700 px-2 py-0.5 align-middle text-[11px] font-bold uppercase tracking-wide" style={{ color: '#ffffff' }}>
+      New
+    </span>
+  )
+}
+
 export default function AdminDashboard() {
   const [submissions, setSubmissions] = useState<Submission[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -32,12 +46,19 @@ export default function AdminDashboard() {
   const [error, setError] = useState('')
   /** `type:id` of the opened submission; null shows the list of people. */
   const [openKey, setOpenKey] = useState<string | null>(null)
+  /** Show only submissions that staff have not attended to. */
+  const [onlyNew, setOnlyNew] = useState(false)
+  const [notifications, setNotifications] = useState<AdminNotifications | null>(null)
+  const [unreachable, setUnreachable] = useState(false)
   const router = useRouter()
 
   const loadSubmissions = useCallback(
-    async (signal?: AbortSignal) => {
-      setIsLoading(true)
-      setError('')
+    async (signal?: AbortSignal, quiet = false) => {
+      // Quiet: refresh in the background and keep the current list on failure.
+      if (!quiet) {
+        setIsLoading(true)
+        setError('')
+      }
       try {
         const url =
           selectedType === 'all'
@@ -53,6 +74,8 @@ export default function AdminDashboard() {
 
         const data = await response.json()
         if (signal?.aborted) return
+
+        if (quiet && !(response.ok && data.submissions)) return
 
         if (!response.ok) {
           setSubmissions([])
@@ -73,10 +96,11 @@ export default function AdminDashboard() {
         ) {
           return
         }
+        if (quiet) return
         setSubmissions([])
         setError('Failed to load submissions')
       } finally {
-        if (!signal?.aborted) {
+        if (!signal?.aborted && !quiet) {
           setIsLoading(false)
         }
       }
@@ -89,6 +113,59 @@ export default function AdminDashboard() {
     loadSubmissions(ac.signal)
     return () => ac.abort()
   }, [loadSubmissions])
+
+  const loadRef = useRef(loadSubmissions)
+  useEffect(() => {
+    loadRef.current = loadSubmissions
+  }, [loadSubmissions])
+
+  const lastSeenNew = useRef<string | null>(null)
+  const refreshNotifications = useCallback(async () => {
+    try {
+      const response = await fetch('/api/admin/notifications', { cache: 'no-store' })
+      if (response.status === 401) {
+        router.push('/admin/login')
+        return
+      }
+      if (!response.ok) throw new Error('Notifications failed')
+      const data: AdminNotifications = await response.json()
+      setNotifications(data)
+      setUnreachable(false)
+      if (data.newSubmissions) {
+        const seen = `${data.newSubmissions.count}|${data.newSubmissions.latestAt}`
+        // Something arrived (or a colleague attended one): update the list too.
+        if (lastSeenNew.current !== null && lastSeenNew.current !== seen) loadRef.current(undefined, true)
+        lastSeenNew.current = seen
+      }
+    } catch {
+      setUnreachable(true)
+    }
+  }, [router])
+
+  useEffect(() => {
+    const refreshIfVisible = () => {
+      if (!document.hidden) refreshNotifications()
+    }
+    refreshNotifications()
+    const timer = setInterval(refreshIfVisible, NOTIFICATIONS_EVERY_MS)
+    document.addEventListener('visibilitychange', refreshIfVisible)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', refreshIfVisible)
+    }
+  }, [refreshNotifications])
+
+  const resolveIncidents = async (ids: string[]) => {
+    try {
+      await fetch('/api/admin/notifications', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids }),
+      })
+    } finally {
+      await refreshNotifications()
+    }
+  }
 
   const handleLogout = async () => {
     await fetch('/api/admin/login', { method: 'DELETE' })
@@ -106,7 +183,7 @@ export default function AdminDashboard() {
       })
 
       if (response.ok) {
-        await loadSubmissions()
+        await Promise.all([loadSubmissions(undefined, true), refreshNotifications()])
       }
     } catch (error) {
       console.error('Error updating status:', error)
@@ -125,7 +202,7 @@ export default function AdminDashboard() {
       )
 
       if (response.ok) {
-        await loadSubmissions()
+        await Promise.all([loadSubmissions(undefined, true), refreshNotifications()])
       }
     } catch (error) {
       console.error('Error deleting submission:', error)
@@ -135,9 +212,17 @@ export default function AdminDashboard() {
   const submissionKey = (s: Submission) => `${s.type}:${s.id}`
   const openSubmission = submissions.find((s) => submissionKey(s) === openKey)
 
+  const visibleSubmissions = onlyNew ? submissions.filter(isNew) : submissions
+
   const selectType = (type: string) => {
+    setOnlyNew(false)
     setSelectedType(type)
     setOpenKey(null)
+  }
+
+  const viewNew = () => {
+    selectType('all')
+    setOnlyNew(true)
   }
 
   const formatType = (type: string) => getSubmissionTypeLabel(type)
@@ -185,6 +270,13 @@ export default function AdminDashboard() {
             </button>
           </div>
         </div>
+
+        <NotificationBar
+          data={notifications}
+          unreachable={unreachable}
+          onViewNew={viewNew}
+          onResolve={resolveIncidents}
+        />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[min(280px,100%)_1fr]">
           {/* Sidebar — all submission types (matches site forms) */}
@@ -250,17 +342,23 @@ export default function AdminDashboard() {
           <div className="rounded-2xl border border-[#35063e]/20 bg-white p-12 text-center shadow-md">
             <p className="text-red-700">{error}</p>
           </div>
-        ) : submissions.length === 0 ? (
+        ) : visibleSubmissions.length === 0 && !openSubmission ? (
           <div className="rounded-2xl border border-[#35063e]/20 bg-white p-12 text-center shadow-md">
-            <p className="text-[#35063e]/80">No submissions found</p>
+            <p className="text-[#35063e]/80">{onlyNew ? 'No new submissions waiting' : 'No submissions found'}</p>
           </div>
         ) : !openSubmission ? (
           <div className="overflow-hidden rounded-2xl border border-[#35063e]/25 bg-white shadow-md">
             <p className="border-b border-[#35063e]/15 bg-[#f8f5ef] px-5 py-3 text-sm font-semibold text-[#35063e]">
-              {submissions.length} {submissions.length === 1 ? 'submission' : 'submissions'} — click a name to open it
+              {visibleSubmissions.length} {onlyNew ? 'new ' : ''}
+              {visibleSubmissions.length === 1 ? 'submission' : 'submissions'} — click a name to open it
+              {onlyNew ? (
+                <button type="button" onClick={() => setOnlyNew(false)} className="ml-3 text-sm font-semibold text-blue-800 underline">
+                  Show all
+                </button>
+              ) : null}
             </p>
             <ul className="divide-y divide-[#35063e]/10">
-              {submissions.map((submission) => (
+              {visibleSubmissions.map((submission) => (
                 <li key={submissionKey(submission)}>
                   <button
                     type="button"
@@ -270,6 +368,7 @@ export default function AdminDashboard() {
                     <span className="min-w-0">
                       <span className="block break-words text-base font-bold text-[#35063e]">
                         {getSubmissionPersonName(submission.data)}
+                        {isNew(submission) ? <NewTag /> : null}
                       </span>
                       <span className="block break-words text-sm text-[#35063e]/75">
                         {[
@@ -316,6 +415,7 @@ export default function AdminDashboard() {
                     <div className="mb-2 flex flex-wrap items-center gap-3">
                       <h3 className="font-display text-xl font-bold text-[#35063e]">
                         {getSubmissionPersonName(submission.data)}
+                        {isNew(submission) ? <NewTag /> : null}
                       </h3>
                       <span
                         className={`rounded-full border px-3 py-1 text-xs font-semibold ${getStatusColor(
@@ -334,6 +434,16 @@ export default function AdminDashboard() {
                     </p>
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-2">
+                    {isNew(submission) ? (
+                      <button
+                        type="button"
+                        onClick={() => updateStatus(submission.type, submission.id, 'reviewed')}
+                        className="rounded-lg bg-[#35063e] px-4 py-2 text-sm font-semibold transition-opacity hover:opacity-90"
+                        style={{ color: '#ffffff' }}
+                      >
+                        Mark as attended
+                      </button>
+                    ) : null}
                     <select
                       value={submission.status || 'pending'}
                       onChange={(e) =>

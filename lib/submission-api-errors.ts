@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, after } from 'next/server'
 import { FileUploadNotConfiguredError } from '@/lib/upload-storage'
+import { recordIncident, type ServiceKind } from '@/lib/service-status'
 
 /** Thrown when the app runs on Vercel but `DATABASE_URL` is missing (filesystem writes are not allowed). */
 export class MissingDatabaseUrlError extends Error {
@@ -45,20 +46,32 @@ function userSafeMessageFromUnknownError(error: unknown): {
   return null
 }
 
+/** Tell staff (admin notification bar) once the visitor has had their answer. */
+export function notifyStaff(kind: ServiceKind, detail: string): void {
+  after(() => recordIncident(kind, detail))
+}
+
+function isFileStorageError(error: unknown): boolean {
+  return error instanceof Error && error.message.startsWith('Vercel Blob:')
+}
+
 export function responseFromSubmissionSaveError(
   error: unknown,
   fallbackMessage: string
 ): NextResponse {
   if (error instanceof MissingDatabaseUrlError) {
+    notifyStaff('database', fallbackMessage)
     return NextResponse.json({ success: false, message: error.message }, { status: 503 })
   }
 
   if (error instanceof FileUploadNotConfiguredError) {
+    notifyStaff('uploads', fallbackMessage)
     return NextResponse.json({ success: false, message: error.message }, { status: 503 })
   }
 
   const safe = userSafeMessageFromUnknownError(error)
   if (safe) {
+    notifyStaff('database', fallbackMessage)
     console.error('Submission save error:', error)
     return NextResponse.json(
       { success: false, message: safe.message },
@@ -66,6 +79,7 @@ export function responseFromSubmissionSaveError(
     )
   }
 
+  if (isFileStorageError(error)) notifyStaff('uploads', fallbackMessage)
   console.error('Submission save error:', error)
   return NextResponse.json(
     { success: false, message: fallbackMessage },

@@ -129,3 +129,24 @@ export function orderedSubmissionDataEntries(data: Record<string, any>): [string
   }
   return ordered.map((k) => [k, data[k]])
 }
+
+function firstFilledText(data: Record<string, any>, keys: string[]): string {
+  for (const key of keys) {
+    const value = data[key]
+    if (typeof value === 'string' && value.trim()) return value.trim()
+  }
+  return ''
+}
+
+/** Name shown for a submission in the admin list. */
+export function getSubmissionPersonName(data: Record<string, any>): string {
+  return (
+    firstFilledText(data, ['fullName', 'name', 'applicantName', 'studentName', 'guardianName']) ||
+    'No name given'
+  )
+}
+
+/** Phone number (or email) shown beside the name, to tell people with the same name apart. */
+export function getSubmissionContact(data: Record<string, any>): string {
+  return firstFilledText(data, ['contactNumber', 'phone', 'mobile', 'email', 'mailAddress'])
+}

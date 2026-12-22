@@ -5,7 +5,7 @@ type Pillar = { href: string; title: string; note: string }
 const PILLARS: Pillar[] = [
   { href: '/services#immigration-fraud', title: 'Scam reporting', note: 'Confidential help against fake agents' },
   { href: '/charity-support', title: 'Charity & medical aid', note: 'Free support for families in need' },
-  { href: '/study-abroad', title: 'Study & migration', note: 'Ethical, lawful guidance abroad' },
+  { href: '/study-abroad', title: 'Study or Migrate', note: 'Through GCMA-Monitored Migration Agents & Lawyers' },
   { href: '/nursing-registration', title: 'Nursing registration', note: 'Nine countries, NCLEX guidance' },
 ]
 

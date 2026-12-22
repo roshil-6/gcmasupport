@@ -65,7 +65,6 @@ export const helpServiceLinks: PathLink[] = [
   { href: '/nursing-registration', label: 'Nursing registration', note: 'Australia, UK, Canada, USA & more' },
   { href: '/visit-visa', label: 'Visit visa' },
   { href: '/travel', label: 'Travel & UAE job search' },
-  { href: '/financial-aid', label: 'Apply for financial aid', note: 'General financial support' },
 ]
 
 /** Paid training courses, listed under "Training" in Our services. */
@@ -178,6 +177,23 @@ function LinkList({ links, onNavigate }: { links: PathLink[]; onNavigate?: () =>
   )
 }
 
+/** Highlighted financial aid link, set apart from the ordinary service lists. */
+export function FinancialAidBox({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <Link
+      href="/financial-aid"
+      onClick={onNavigate}
+      className="group mt-5 flex items-center justify-between gap-3 rounded-xl border-2 border-[color:var(--gold-line)] bg-[#f6e7c3] px-4 py-3.5 text-[color:var(--espresso)] shadow-sm transition-colors hover:bg-[#f0dba9]"
+    >
+      <span>
+        <span className="block text-base font-semibold">Apply for financial aid</span>
+        <span className="block text-xs">General financial support</span>
+      </span>
+      <span aria-hidden className="text-lg transition-transform duration-300 group-hover:translate-x-1">→</span>
+    </Link>
+  )
+}
+
 /** "Explore our services": three columns side by side, free community service, paid services, and training. */
 function ServicesPanel({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -200,6 +216,7 @@ function ServicesPanel({ onNavigate }: { onNavigate?: () => void }) {
             <div>
               <p className="mb-1 mt-4 text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-[color:var(--ink-soft)] md:mt-1">Training &amp; courses</p>
               <LinkList links={trainingLinks} onNavigate={onNavigate} />
+              <FinancialAidBox onNavigate={onNavigate} />
             </div>
           </div>
         </div>

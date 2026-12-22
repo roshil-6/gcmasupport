@@ -383,6 +383,22 @@ export default function BookPages({ children, titles }: Props) {
 
       {/* Previous / next page buttons */}
       <div data-no-swipe className="absolute bottom-4 right-3 z-[200] flex items-center gap-2 md:bottom-6 md:right-6">
+        {current > 0 ? (
+          <button
+            type="button"
+            onClick={() => {
+              lockRef.current = false
+              goTo(0)
+            }}
+            aria-label="Back to first page"
+            title="Home"
+            className="book-turn-btn"
+          >
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5" />
+            </svg>
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={() => goTo(current - 1)}

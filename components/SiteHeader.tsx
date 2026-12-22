@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { contactChannels, helpGroups, helpServiceLinks, trainingLinks } from '@/components/HeroPathButtons'
+import { FinancialAidBox, contactChannels, helpGroups, helpServiceLinks, trainingLinks } from '@/components/HeroPathButtons'
 
 type PrimaryNavLink = { href: string; label: string; compactLabel?: string }
 
@@ -86,7 +86,7 @@ export default function SiteHeader() {
       {mobileMenuOpen ? (
         <div
           id="hero-mobile-menu"
-          className="fixed inset-0 z-50 overflow-y-auto bg-[color:var(--ivory)] px-6 pb-8 pt-20 md:hidden transition-all duration-300 ease-out"
+          className="fixed inset-0 z-50 overflow-y-auto bg-[color:var(--ivory)] px-6 pb-28 pt-20 md:hidden transition-all duration-300 ease-out"
         >
           <nav aria-label="Mobile primary navigation">
             {primaryLinks.map((link) => (
@@ -136,6 +136,7 @@ export default function SiteHeader() {
                         ))}
                       </div>
                     ))}
+                    {key === 'services' ? <FinancialAidBox onNavigate={closeMobileMenu} /> : null}
                   </div>
                 ) : null}
               </div>
